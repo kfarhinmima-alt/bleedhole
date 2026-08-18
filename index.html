@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plane Hole Games! 🎮✈️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF5FA2;
+    --purple:#8C5CF5;
+    --sky:#31B4FF;
+    --sun:#FFC93C;
+    --mint:#2FE1B2;
+    --orange:#FF7A45;
+    --ink:#1A1B3A;
+    --paper:#FFF8EE;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Fredoka', sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, #FFE6A8 0%, transparent 40%),
+      radial-gradient(circle at 90% 15%, #C9F0FF 0%, transparent 45%),
+      radial-gradient(circle at 50% 100%, #FFD3E8 0%, transparent 40%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100svh;
+    padding-bottom:60px;
+    overflow-x:hidden;
+  }
+
+  /* clouds float */
+  .cloud{
+    position:fixed;
+    font-size:38px;
+    opacity:.5;
+    animation:drift linear infinite;
+    pointer-events:none;
+    z-index:0;
+  }
+  @keyframes drift{
+    from{ transform:translateX(-10vw); }
+    to{ transform:translateX(110vw); }
+  }
+
+  header{
+    text-align:center;
+    padding:34px 20px 18px;
+    position:relative;
+    z-index:1;
+  }
+  header h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:clamp(30px,8vw,46px);
+    color:var(--ink);
+    line-height:1.1;
+    text-shadow:3px 3px 0 var(--sun);
+  }
+  header p{
+    margin-top:10px;
+    color:#5C5A85;
+    font-size:15px;
+    max-width:340px;
+    margin-inline:auto;
+  }
+
+  nav.tabs{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    flex-wrap:wrap;
+    padding:10px 16px 26px;
+    position:relative;
+    z-index:1;
+  }
+  nav.tabs button{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:10px 16px;
+    border-radius:99px;
+    border:3px solid var(--ink);
+    background:var(--card);
+    color:var(--ink);
+    cursor:pointer;
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  nav.tabs button:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink); }
+  nav.tabs button.active{
+    background:var(--sun);
+    transform:translate(2px,2px);
+    box-shadow:1px 1px 0 var(--ink);
+  }
+
+  main{
+    max-width:520px;
+    margin:0 auto;
+    padding:0 18px;
+    position:relative;
+    z-index:1;
+  }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; animation:pop .35s ease; }
+  @keyframes pop{
+    from{ opacity:0; transform:scale(.95) translateY(8px); }
+    to{ opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .card{
+    background:var(--card);
+    border:3px solid var(--ink);
+    border-radius:22px;
+    box-shadow:6px 6px 0 var(--ink);
+    padding:22px;
+    margin-bottom:20px;
+  }
+
+  /* ---------- QUIZ ---------- */
+  .quiz-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+  }
+  .pill{
+    background:var(--mint);
+    border:2px solid var(--ink);
+    border-radius:99px;
+    padding:4px 12px;
+    font-weight:700;
+  }
+  .qtext{
+    font-size:19px;
+    font-weight:600;
+    line-height:1.35;
+    margin-bottom:16px;
+  }
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt{
+    text-align:left;
+    font-family:'Fredoka', sans-serif;
+    font-size:15px;
+    font-weight:500;
+    padding:13px 16px;
+    border-radius:14px;
+    border:3px solid var(--ink);
+    background:#FFF;
+    cursor:pointer;
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .1s ease;
+  }
+  .opt:hover{ transform:translate(-1px,-1px); }
+  .opt.correct{ background:var(--mint); }
+  .opt.wrong{ background:#FF8080; }
+  .opt[disabled]{ cursor:default; }
+
+  .feedback{
+    margin-top:14px;
+    font-size:14px;
+    font-weight:600;
+    min-height:20px;
+  }
+  .feedback.good{ color:#0B8F6B; }
+  .feedback.bad{ color:#D2385A; }
+
+  .quiz-actions{
+    display:flex;
+    justify-content:center;
+    margin-top:18px;
+  }
+  .btn{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    padding:12px 22px;
+    border-radius:99px;
+    border:3px solid var(--ink);
+    background:var(--sun);
+    cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink);
+  }
+  .btn:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+
+  .quiz-done{ text-align:center; }
+  .quiz-done .big{ font-size:52px; margin-bottom:8px; }
+  .quiz-done h3{ font-family:'Baloo 2'; font-size:24px; margin-bottom:6px; }
+
+  /* ---------- MEMORY MATCH ---------- */
+  .match-top{
+    display:flex; justify-content:space-between;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    margin-bottom:14px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+  }
+  .tile{
+    aspect-ratio:1;
+    border-radius:14px;
+    border:3px solid var(--ink);
+    background:var(--purple);
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    cursor:pointer;
+    box-shadow:3px 3px 0 var(--ink);
+    user-select:none;
+  }
+  .tile .face{ display:none; }
+  .tile.flipped{ background:#fff; }
+  .tile.flipped .face{ display:block; }
+  .tile.flipped .back{ display:none; }
+  .tile.matched{ background:var(--mint); opacity:.75; cursor:default; }
+  .tile .back{ font-size:20px; color:#fff; }
+
+  /* ---------- SPOT THE HOLE ---------- */
+  .spot-top{
+    display:flex; justify-content:space-between;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    margin-bottom:14px;
+  }
+  .windows{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .win{
+    aspect-ratio:1;
+    border-radius:16px;
+    background: radial-gradient(circle at 35% 30%, #6FD0FF, #1C7DD9 75%);
+    border:3px solid var(--ink);
+    position:relative;
+    cursor:pointer;
+    overflow:hidden;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .win:active{ transform:translate(1px,1px); }
+  .dot{
+    position:absolute;
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--ink);
+    opacity:.85;
+  }
+  .win.target .dot{ box-shadow:0 0 0 2px #fff; }
+  #spot-msg{
+    text-align:center;
+    font-weight:600;
+    min-height:22px;
+  }
+
+  footer{
+    text-align:center;
+    padding:20px;
+    color:#8A87B0;
+    font-size:12px;
+    position:relative;
+    z-index:1;
+  }
+</style>
+</head>
+<body>
+
+<div class="cloud" style="top:8%; animation-duration:38s;">☁️</div>
+<div class="cloud" style="top:22%; animation-duration:52s; animation-delay:-10s; font-size:26px;">☁️</div>
+<div class="cloud" style="top:65%; animation-duration:46s; animation-delay:-20s;">☁️</div>
+
+<header>
+  <h1>Plane Hole Games! 🎮✈️</h1>
+  <p>Play, learn, and become a bleed-hole expert — pick a game below!</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="quiz">🧠 Quiz</button>
+  <button class="tab-btn" data-tab="match">🃏 Memory</button>
+  <button class="tab-btn" data-tab="spot">🔍 Spot It</button>
+</nav>
+
+<main>
+
+  <!-- QUIZ PANEL -->
+  <section class="panel active" id="panel-quiz">
+    <div class="card" id="quiz-card">
+      <div class="quiz-top">
+        <span class="pill" id="quiz-count">Q1 / 5</span>
+        <span class="pill" id="quiz-score" style="background:var(--sun);">⭐ 0</span>
+      </div>
+      <div class="qtext" id="quiz-question"></div>
+      <div class="options" id="quiz-options"></div>
+      <div class="feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="btn" id="quiz-next" style="display:none;">Next ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMORY MATCH PANEL -->
+  <section class="panel" id="panel-match">
+    <div class="card">
+      <div class="match-top">
+        <span class="pill">🔄 Moves: <span id="match-moves">0</span></span>
+        <span class="pill" style="background:var(--sun);">✅ <span id="match-found">0</span>/6</span>
+      </div>
+      <div class="grid" id="match-grid"></div>
+      <div class="quiz-actions">
+        <button class="btn" id="match-reset">🔁 Shuffle Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPOT THE HOLE PANEL -->
+  <section class="panel" id="panel-spot">
+    <div class="card">
+      <div class="spot-top">
+        <span class="pill">⏱️ <span id="spot-time">10</span>s</span>
+        <span class="pill" style="background:var(--sun);">🏆 <span id="spot-score">0</span></span>
+      </div>
+      <p style="text-align:center; font-size:13px; color:#5C5A85; margin-bottom:12px;">Tap the window with the <b>real bleed hole</b> before time runs out!</p>
+      <div class="windows" id="spot-grid"></div>
+      <div id="spot-msg"></div>
+      <div class="quiz-actions">
+        <button class="btn" id="spot-start">▶️ Start Game</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Made for curious flyers ✈️ — swipe between games anytime!</footer>
+
+<script>
+/* ---------------- TAB SWITCHING ---------------- */
+const tabBtns = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.panel');
+tabBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    tabBtns.forEach(b=>b.classList.remove('active'));
+    panels.forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------------- QUIZ GAME ---------------- */
+const questions = [
+  { q:"What is the tiny hole at the bottom of a plane window called?", opts:["Bleed hole","Sneaky hole","Speed hole","Sky hole"], a:0 },
+  { q:"Why does the window need this little hole?", opts:["To let people see better","To balance the air pressure","To keep bugs out","To make it lighter"], a:1 },
+  { q:"How many layers does a plane window usually have?", opts:["One","Two","Three","Five"], a:2 },
+  { q:"What happens to air outside the plane at cruising height?", opts:["It gets very thin","It gets very thick","It disappears","It turns to ice"], a:0 },
+  { q:"Which everyday object is like the window (squeeze = pressure)?", opts:["A book","A balloon","A spoon","A shoe"], a:1 }
+];
+let qi = 0, score = 0;
+const quizQuestion = document.getElementById('quiz-question');
+const quizOptions = document.getElementById('quiz-options');
+const quizFeedback = document.getElementById('quiz-feedback');
+const quizNext = document.getElementById('quiz-next');
+const quizCount = document.getElementById('quiz-count');
+const quizScore = document.getElementById('quiz-score');
+const quizCard = document.getElementById('quiz-card');
+
+function loadQuestion(){
+  const item = questions[qi];
+  quizCount.textContent = `Q${qi+1} / ${questions.length}`;
+  quizQuestion.textContent = item.q;
+  quizOptions.innerHTML = '';
+  quizFeedback.textContent = '';
+  quizFeedback.className = 'feedback';
+  quizNext.style.display = 'none';
+  item.opts.forEach((opt, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.addEventListener('click', ()=> checkAnswer(idx, b));
+    quizOptions.appendChild(b);
+  });
+}
+
+function checkAnswer(idx, btn){
+  const item = questions[qi];
+  const allBtns = quizOptions.querySelectorAll('.opt');
+  allBtns.forEach(b=>b.disabled = true);
+  if(idx === item.a){
+    btn.classList.add('correct');
+    quizFeedback.textContent = "Yes! That's it! 🎉";
+    quizFeedback.classList.add('good');
+    score++;
+    quizScore.textContent = '⭐ ' + score;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[item.a].classList.add('correct');
+    quizFeedback.textContent = "Not quite — here's the right one!";
+    quizFeedback.classList.add('bad');
+  }
+  quizNext.style.display = 'inline-block';
+}
+
+quizNext.addEventListener('click', ()=>{
+  qi++;
+  if(qi < questions.length){
+    loadQuestion();
+  } else {
+    quizCard.innerHTML = `
+      <div class="quiz-done">
+        <div class="big">${score >= 4 ? '🏆' : score >= 2 ? '✈️' : '🌱'}</div>
+        <h3>You scored ${score} / ${questions.length}!</h3>
+        <p style="color:#5C5A85; margin-bottom:16px;">${score >= 4 ? 'Wow, you are a real bleed-hole expert!' : score >= 2 ? 'Nice job! You know your plane facts.' : 'Good try — play again to become an expert!'}</p>
+        <button class="btn" id="quiz-restart">🔁 Play Again</button>
+      </div>`;
+    document.getElementById('quiz-restart').addEventListener('click', ()=>{
+      qi = 0; score = 0;
+      quizScore.textContent = '⭐ 0';
+      location.reload();
+    });
+  }
+});
+
+loadQuestion();
+
+/* ---------------- MEMORY MATCH GAME ---------------- */
+const matchPairs = ['🕳️','🎈','✈️','☁️','🪟','🔧'];
+let matchDeck = [];
+let flipped = [];
+let matchedCount = 0;
+let moves = 0;
+const matchGrid = document.getElementById('match-grid');
+const matchMoves = document.getElementById('match-moves');
+const matchFound = document.getElementById('match-found');
+
+function buildMatchGame(){
+  matchDeck = [...matchPairs, ...matchPairs]
+    .map(v=>({v, id:Math.random()}))
+    .sort(()=>Math.random()-0.5);
+  flipped = [];
+  matchedCount = 0;
+  moves = 0;
+  matchMoves.textContent = 0;
+  matchFound.textContent = 0;
+  matchGrid.innerHTML = '';
+  matchDeck.forEach((item, i)=>{
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.dataset.index = i;
+    tile.innerHTML = `<span class="back">❓</span><span class="face">${item.v}</span>`;
+    tile.addEventListener('click', ()=> flipTile(i, tile));
+    matchGrid.appendChild(tile);
+  });
+}
+
+function flipTile(i, el){
+  if(el.classList.contains('flipped') || el.classList.contains('matched') || flipped.length===2) return;
+  el.classList.add('flipped');
+  flipped.push({i, el});
+  if(flipped.length === 2){
+    moves++;
+    matchMoves.textContent = moves;
+    const [a,b] = flipped;
+    if(matchDeck[a.i].v === matchDeck[b.i].v){
+      a.el.classList.add('matched');
+      b.el.classList.add('matched');
+      matchedCount++;
+      matchFound.textContent = matchedCount;
+      flipped = [];
+      if(matchedCount === matchPairs.length){
+        setTimeout(()=> alert('🎉 You matched them all! Great memory!'), 250);
+      }
+    } else {
+      setTimeout(()=>{
+        a.el.classList.remove('flipped');
+        b.el.classList.remove('flipped');
+        flipped = [];
+      }, 700);
+    }
+  }
+}
+document.getElementById('match-reset').addEventListener('click', buildMatchGame);
+buildMatchGame();
+
+/* ---------------- SPOT THE HOLE GAME ---------------- */
+const spotGrid = document.getElementById('spot-grid');
+const spotMsg = document.getElementById('spot-msg');
+const spotStart = document.getElementById('spot-start');
+const spotTimeEl = document.getElementById('spot-time');
+const spotScoreEl = document.getElementById('spot-score');
+let spotScore = 0;
+let spotTimer = null;
+let spotTime = 10;
+let spotActive = false;
+
+function randomDots(win, count){
+  win.querySelectorAll('.dot').forEach(d=>d.remove());
+  for(let i=0;i<count;i++){
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.style.top = (15 + Math.random()*70) + '%';
+    d.style.left = (15 + Math.random()*70) + '%';
+    win.appendChild(d);
+  }
+}
+
+function newSpotRound(){
+  spotGrid.innerHTML = '';
+  const targetIndex = Math.floor(Math.random()*9);
+  for(let i=0;i<9;i++){
+    const win = document.createElement('div');
+    win.className = 'win';
+    if(i === targetIndex) win.classList.add('target');
+    randomDots(win, i === targetIndex ? 1 : (2 + Math.floor(Math.random()*2)));
+    win.addEventListener('click', ()=>{
+      if(!spotActive) return;
+      if(i === targetIndex){
+        spotScore++;
+        spotScoreEl.textContent = spotScore;
+        spotMsg.textContent = "Found it! 🎯 New round...";
+        newSpotRound();
+      } else {
+        spotMsg.textContent = "Not that one — look for just ONE tiny dot!";
+      }
+    });
+    spotGrid.appendChild(win);
+  }
+}
+
+spotStart.addEventListener('click', ()=>{
+  spotScore = 0;
+  spotScoreEl.textContent = 0;
+  spotTime = 10;
+  spotTimeEl.textContent = spotTime;
+  spotActive = true;
+  spotMsg.textContent = "Go go go!";
+  spotStart.textContent = "⏳ Playing...";
+  spotStart.disabled = true;
+  newSpotRound();
+  clearInterval(spotTimer);
+  spotTimer = setInterval(()=>{
+    spotTime--;
+    spotTimeEl.textContent = spotTime;
+    if(spotTime <= 0){
+      clearInterval(spotTimer);
+      spotActive = false;
+      spotMsg.textContent = `Time's up! Final score: ${spotScore} 🏆`;
+      spotStart.textContent = "▶️ Play Again";
+      spotStart.disabled = false;
+    }
+  }, 1000);
+});
+
+newSpotRound();
+</script>
+
+</body>
+</html>
